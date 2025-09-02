@@ -1,122 +1,274 @@
-#include <iostream>
-#include <string>
-#include <cstdlib>   // for rand()
-#include <ctime>     // for time()
-#include <cctype>    // for toupper()
+# Magwinya Magic Order Management System
 
+I'll create a C++ program that uses parallel arrays to manage Magwinya Magic orders with a menu-based interface. The program will handle up to 50 orders and include all the required functionality.
+
+```cpp
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <limits>
 using namespace std;
 
-// Function 1: Decimal to Binary
-string decimalToBinary(int decimal) {
-    if (decimal == 0) return "0";
-    string binary = "";
-    while (decimal > 0) {
-        binary = char((decimal % 2) + '0') + binary;
-        decimal /= 2;
-    }
-    return binary;
-}
+// Constants
+const int MAX_ORDERS = 50;
+const int INITIAL_ORDERS = 10;
 
-// Function 2: Binary to Decimal
-int binaryToDecimal(const string &binary) {
-    int decimal = 0;
-    for (char digit : binary) {
-        if (digit != '0' && digit != '1') {
-            cout << "Invalid binary number.\n";
-            return -1;
-        }
-        decimal = decimal * 2 + (digit - '0');
-    }
-    return decimal;
-}
-
-// Function 3: Decimal to Hexadecimal
-string decimalToHex(int decimal) {
-    if (decimal == 0) return "0";
-    string hex = "";
-    const string hexDigits = "0123456789ABCDEF";
-    while (decimal > 0) {
-        hex = hexDigits[decimal % 16] + hex;
-        decimal /= 16;
-    }
-    return hex;
-}
-
-// Function 4: Hexadecimal to Decimal
-int hexToDecimal(const string &hex) {
-    int decimal = 0;
-    for (char digit : hex) {
-        digit = toupper(digit);
-        if (!isxdigit(digit)) {
-            cout << "Invalid hexadecimal number.\n";
-            return -1;
-        }
-        decimal = decimal * 16 + (isdigit(digit) ? digit - '0' : digit - 'A' + 10);
-    }
-    return decimal;
-}
-
-// Menu System
-void showMenu() {
-    cout << "\nConversion Menu:\n";
-    cout << "1. Convert Decimal to Binary\n";
-    cout << "2. Convert Binary to Decimal\n";
-    cout << "3. Convert Hexadecimal to Decimal\n";
-    cout << "4. Convert Decimal to Hexadecimal\n";
-    cout << "5. Demo (Generate and convert random integers to binary)\n";
-    cout << "6. Exit\n";
-    cout << "Enter your choice (1-6): ";
-}
+// Function prototypes
+void displayMenu();
+void addOrder(string orderIDs[], string customerNames[], int numMagwinyas[], float totalCosts[], int &orderCount);
+void displayAllOrders(const string orderIDs[], const string customerNames[], const int numMagwinyas[], const float totalCosts[], int orderCount);
+void findOrder(const string orderIDs[], const string customerNames[], const int numMagwinyas[], const float totalCosts[], int orderCount);
+void displayTotalRevenue(const float totalCosts[], int orderCount);
+int findNextOrderID(const string orderIDs[], int orderCount);
 
 int main() {
-    int choice;
-    srand(time(0)); // Seed random number generator
-
-    while (true) {
-        showMenu();
-        cin >> choice;
-
-        if (choice == 1) {
-            int decimal;
-            cout << "Enter a decimal number: ";
-            cin >> decimal;
-            cout << "Binary representation: " << decimalToBinary(decimal) << endl;
-
-        } else if (choice == 2) {
-            string binary;
-            cout << "Enter a binary number: ";
-            cin >> binary;
-            int result = binaryToDecimal(binary);
-            if (result != -1)
-                cout << "Decimal representation: " << result << endl;
-
-        } else if (choice == 3) {
-            string hex;
-            cout << "Enter a hexadecimal number: ";
-            cin >> hex;
-            int result = hexToDecimal(hex);
-            if (result != -1)
-                cout << "Decimal representation: " << result << endl;
-
-        } else if (choice == 4) {
-            int decimal;
-            cout << "Enter a decimal number: ";
-            cin >> decimal;
-            cout << "Hexadecimal representation: " << decimalToHex(decimal) << endl;
-
-        } else if (choice == 5) {
-            int randomNumber = rand() % 100; // 0-99
-            cout << "Generated random integer: " << randomNumber << endl;
-            cout << "Binary representation: " << decimalToBinary(randomNumber) << endl;
-
-        } else if (choice == 6) {
-            cout << "Exiting the program.\n";
-            break;
-
-        } else {
-            cout << "Invalid choice. Please enter a number between 1 and 6.\n";
-        }
+    // Parallel arrays for order data
+    string orderIDs[MAX_ORDERS];
+    string customerNames[MAX_ORDERS];
+    int numMagwinyas[MAX_ORDERS];
+    float totalCosts[MAX_ORDERS];
+    
+    // Initialize with sample data for first 10 orders
+    string sampleOrderIDs[INITIAL_ORDERS] = {"101", "102", "103", "104", "105", "106", "107", "108", "109", "110"};
+    string sampleCustomerNames[INITIAL_ORDERS] = {"Thabo", "Lerato", "Nomvula", "Sipho", "Bongani", "Umbreo", "Jabalani", "Aparata", "Kopal", "Rouben"};
+    int sampleNumMagwinyas[INITIAL_ORDERS] = {3, 6, 2, 4, 0, 1, 3, 2, 0, 4};
+    float sampleTotalCosts[INITIAL_ORDERS] = {15.75, 30.50, 10.00, 22.00, 40.25, 8.50, 16.00, 12.75, 28.00, 24.50};
+    
+    int orderCount = INITIAL_ORDERS;
+    
+    // Copy sample data to arrays
+    for (int i = 0; i < INITIAL_ORDERS; i++) {
+        orderIDs[i] = sampleOrderIDs[i];
+        customerNames[i] = sampleCustomerNames[i];
+        numMagwinyas[i] = sampleNumMagwinyas[i];
+        totalCosts[i] = sampleTotalCosts[i];
     }
-
+    
+    // Initialize remaining elements
+    for (int i = INITIAL_ORDERS; i < MAX_ORDERS; i++) {
+        orderIDs[i] = "0";
+        customerNames[i] = "";
+        numMagwinyas[i] = 0;
+        totalCosts[i] = 0.0f;
+    }
+    
+    int choice;
+    bool exitProgram = false;
+    
+    cout << "==============================================" << endl;
+    cout << "   MAGWINYA MAGIC ORDER MANAGEMENT SYSTEM" << endl;
+    cout << "==============================================" << endl;
+    
+    do {
+        displayMenu();
+        cout << "Enter your choice (1-5): ";
+        cin >> choice;
+        
+        // Input validation
+        if (cin.fail()) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter a number between 1 and 5." << endl;
+            continue;
+        }
+        
+        switch(choice) {
+            case 1:
+                addOrder(orderIDs, customerNames, numMagwinyas, totalCosts, orderCount);
+                break;
+            case 2:
+                displayAllOrders(orderIDs, customerNames, numMagwinyas, totalCosts, orderCount);
+                break;
+            case 3:
+                findOrder(orderIDs, customerNames, numMagwinyas, totalCosts, orderCount);
+                break;
+            case 4:
+                displayTotalRevenue(totalCosts, orderCount);
+                break;
+            case 5:
+                exitProgram = true;
+                cout << "Thank you for using Magwinya Magic Order Management System!" << endl;
+                break;
+            default:
+                cout << "Invalid choice. Please enter a number between 1 and 5." << endl;
+        }
+        
+        cout << endl;
+    } while (!exitProgram);
+    
     return 0;
 }
+
+void displayMenu() {
+    cout << "\n----------- MAIN MENU -----------" << endl;
+    cout << "1. Add a new order" << endl;
+    cout << "2. Display all orders" << endl;
+    cout << "3. Find an order by Order ID" << endl;
+    cout << "4. Calculate total revenue" << endl;
+    cout << "5. Exit" << endl;
+    cout << "----------------------------------" << endl;
+}
+
+void addOrder(string orderIDs[], string customerNames[], int numMagwinyas[], float totalCosts[], int &orderCount) {
+    if (orderCount >= MAX_ORDERS) {
+        cout << "Error: Maximum order capacity reached (" << MAX_ORDERS << " orders). Cannot add new orders." << endl;
+        return;
+    }
+    
+    // Find the next available order ID
+    int nextID = findNextOrderID(orderIDs, orderCount);
+    
+    cout << "\n--- ADD NEW ORDER ---" << endl;
+    cout << "Order ID: " << nextID << endl;
+    
+    // Clear input buffer
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    
+    string customerName;
+    cout << "Enter customer name: ";
+    getline(cin, customerName);
+    
+    int quantity;
+    cout << "Enter number of Magwinyas ordered: ";
+    cin >> quantity;
+    
+    // Validate quantity
+    while (cin.fail() || quantity <= 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid input. Please enter a positive number: ";
+        cin >> quantity;
+    }
+    
+    float totalCost;
+    cout << "Enter total cost (in millions): ";
+    cin >> totalCost;
+    
+    // Validate total cost
+    while (cin.fail() || totalCost <= 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid input. Please enter a positive number: ";
+        cin >> totalCost;
+    }
+    
+    // Add the new order to arrays
+    orderIDs[orderCount] = to_string(nextID);
+    customerNames[orderCount] = customerName;
+    numMagwinyas[orderCount] = quantity;
+    totalCosts[orderCount] = totalCost;
+    
+    orderCount++;
+    
+    cout << "Order added successfully!" << endl;
+}
+
+void displayAllOrders(const string orderIDs[], const string customerNames[], const int numMagwinyas[], const float totalCosts[], int orderCount) {
+    cout << "\n--- ALL ORDERS ---" << endl;
+    
+    if (orderCount == 0) {
+        cout << "No orders to display." << endl;
+        return;
+    }
+    
+    // Table header
+    cout << left << setw(10) << "Order ID" 
+         << setw(15) << "Customer Name" 
+         << setw(20) << "Number of Magwinyas" 
+         << setw(15) << "Total Cost (M)" 
+         << endl;
+    
+    cout << setfill('-') << setw(60) << "" << setfill(' ') << endl;
+    
+    // Display each order
+    for (int i = 0; i < orderCount; i++) {
+        if (orderIDs[i] != "0") {
+            cout << left << setw(10) << orderIDs[i]
+                 << setw(15) << customerNames[i]
+                 << setw(20) << numMagwinyas[i]
+                 << "R " << fixed << setprecision(2) << setw(12) << totalCosts[i]
+                 << endl;
+        }
+    }
+}
+
+void findOrder(const string orderIDs[], const string customerNames[], const int numMagwinyas[], const float totalCosts[], int orderCount) {
+    string searchID;
+    
+    cout << "\n--- FIND ORDER BY ID ---" << endl;
+    cout << "Enter Order ID to search for: ";
+    cin >> searchID;
+    
+    bool found = false;
+    
+    for (int i = 0; i < orderCount; i++) {
+        if (orderIDs[i] == searchID) {
+            cout << "\nOrder found:" << endl;
+            cout << "Order ID: " << orderIDs[i] << endl;
+            cout << "Customer Name: " << customerNames[i] << endl;
+            cout << "Number of Magwinyas: " << numMagwinyas[i] << endl;
+            cout << "Total Cost: R " << fixed << setprecision(2) << totalCosts[i] << " million" << endl;
+            found = true;
+            break;
+        }
+    }
+    
+    if (!found) {
+        cout << "Order with ID " << searchID << " not found." << endl;
+    }
+}
+
+void displayTotalRevenue(const float totalCosts[], int orderCount) {
+    float totalRevenue = 0.0f;
+    
+    for (int i = 0; i < orderCount; i++) {
+        totalRevenue += totalCosts[i];
+    }
+    
+    cout << "\n--- TOTAL REVENUE ---" << endl;
+    cout << "Total revenue from all orders: R " << fixed << setprecision(2) << totalRevenue << " million" << endl;
+}
+
+int findNextOrderID(const string orderIDs[], int orderCount) {
+    int maxID = 100; // Starting from 101
+    
+    for (int i = 0; i < orderCount; i++) {
+        if (orderIDs[i] != "0") {
+            int currentID = stoi(orderIDs[i]);
+            if (currentID > maxID) {
+                maxID = currentID;
+            }
+        }
+    }
+    
+    return maxID + 1;
+}
+```
+
+## Program Features:
+
+1. **Menu-Based Interface**: Users can select from 5 options:
+   - Add a new order
+   - Display all orders
+   - Find an order by ID
+   - Calculate total revenue
+   - Exit the program
+
+2. **Parallel Arrays**: The program uses four parallel arrays to store:
+   - Order IDs (as strings)
+   - Customer names
+   - Number of Magwinyas ordered
+   - Total costs
+
+3. **Order Management**:
+   - Pre-loaded with 10 sample orders
+   - Automatically generates the next order ID
+   - Validates input for positive numbers
+   - Handles up to 50 orders maximum
+
+4. **User-Friendly Output**:
+   - Formatted table display for all orders
+   - Clear error messages
+   - Proper currency formatting
+
+The program follows all the requirements from the assignment, including proper input validation, appropriate error messages, and efficient use of parallel arrays for order management.
