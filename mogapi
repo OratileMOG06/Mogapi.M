@@ -1,8 +1,3 @@
-# Magwinya Magic Order Management System
-
-I'll create a C++ program that uses parallel arrays to manage Magwinya Magic orders with a menu-based interface. The program will handle up to 50 orders and include all the required functionality.
-
-```cpp
 #include <iostream>
 #include <iomanip>
 #include <string>
