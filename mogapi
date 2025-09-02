@@ -238,32 +238,3 @@ int findNextOrderID(const string orderIDs[], int orderCount) {
     
     return maxID + 1;
 }
-```
-
-## Program Features:
-
-1. **Menu-Based Interface**: Users can select from 5 options:
-   - Add a new order
-   - Display all orders
-   - Find an order by ID
-   - Calculate total revenue
-   - Exit the program
-
-2. **Parallel Arrays**: The program uses four parallel arrays to store:
-   - Order IDs (as strings)
-   - Customer names
-   - Number of Magwinyas ordered
-   - Total costs
-
-3. **Order Management**:
-   - Pre-loaded with 10 sample orders
-   - Automatically generates the next order ID
-   - Validates input for positive numbers
-   - Handles up to 50 orders maximum
-
-4. **User-Friendly Output**:
-   - Formatted table display for all orders
-   - Clear error messages
-   - Proper currency formatting
-
-The program follows all the requirements from the assignment, including proper input validation, appropriate error messages, and efficient use of parallel arrays for order management.
